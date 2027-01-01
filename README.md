@@ -66,8 +66,8 @@ context match in the target file, or rejects the diff fail-closed on a zero,
 non-unique, or unanchorable match. The applier is byte-exact.
 
 **Evaluate.** `evaluate.Gate` runs locally and checks two properties: the patched
-file parses as valid Go (`go/parser`), and exported function signatures stay
-unchanged (`go/ast`). It runs no build, test, or typecheck. The human who reviews
+file parses as valid Go (`go/parser`), and the rendered signatures of exported
+functions match (`go/ast`). It runs no build, test, or typecheck. The human who reviews
 the merge request provides the semantic check. Phoenix records the verdict as a
 trace span. Rejected diffs are audited.
 
@@ -133,9 +133,9 @@ roundtrip. See `internal/audit/audit.go` and `internal/audit/mongodb/`.
 
 Stated plainly, because they shape what every claim above means:
 
-- The gate checks that the patched file parses as Go and keeps exported
-  signatures stable. It runs no build, test, or typecheck. The MR reviewer
-  checks behavior.
+- The gate parses Go and compares exported signatures. It can miss a change
+  from `(a, b int)` to `(a int)` because it counts each result field once.
+  Reviewers should build the consumer and run its tests before merging.
 - Retrieval is BM25 in the deployed environment. The dense vector leg (KNN over
   diff embeddings via reciprocal rank fusion) is wired but inactive without a
   provisioned Elastic ML node.
@@ -146,6 +146,8 @@ Stated plainly, because they shape what every claim above means:
 - Tail-truncation of the audit chain needs an external count anchor to detect.
 
 ## Quickstart
+
+Use Go 1.26.2 or later as specified in `go.mod`.
 
 ```sh
 git clone https://github.com/skunkworks0x/kineticz && cd kineticz
